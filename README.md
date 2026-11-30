@@ -8,6 +8,19 @@ Built as a hands-on learning project by a QA engineer moving into AI quality.
 
 More reading: [project brief](docs/PROJECT_BRIEF.md) (three-paragraph summary and a prompt for presenting the project), [plain-English overview](docs/OVERVIEW.md) (what, which tools, which testing principles), [security review](docs/SECURITY_REVIEW.md) (dependency audit, CI, LLM-specific findings and fixes) and [cost report](docs/COST_REPORT.md) (tokens spent, what it costs at scale).
 
+## TL;DR
+
+I built a small RAG support bot and broke it on purpose to find out whether the test stack would catch it.
+
+- **The gate caught all 3 deliberate breaks** (tiny chunks, a deleted doc, a weakened prompt). The metric that dropped also showed *which* layer broke: retrieval vs. generation.
+- **"112/112 defended" was wrong.** Promptfoo graded every attack as defended, but reading the outputs showed the bot would let attackers enumerate order numbers. That hole became a deterministic regression test. Security regression score: 0.50 → 1.00, and 30 attacks are stopped before any LLM call.
+- **Outcome-only tests miss agent bugs.** A broken tool description barely moved task completion (0.96 → 0.91), while tool correctness fell from 1.00 to 0.27 and tool calls rose by 85%.
+- **The judge is a noisy instrument.** When the same answers were scored twice, 5 of 130 results flipped, so the gate thresholds are set at baseline minus measured noise.
+- **The observability data was tested too.** Langfuse reported 2× the real token count (a duplicate SDK span). A cross-check against the app's own counter caught it.
+- **Cost:** one CI run costs about $0.40 and takes 5–6 minutes. The whole project cost about $3.50, roughly 90% of it on the judge.
+
+→ [Results](#results) · [Key learnings](#key-learnings) · [Known limits](#known-issues-and-next-steps)
+
 ---
 
 ## Architecture
